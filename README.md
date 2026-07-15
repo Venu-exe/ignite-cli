@@ -7,7 +7,8 @@ Have you ever typed `rm file.txt` and felt it was too boring? Now you can use `i
 ## Features
 - **Cinematic Deletion**: Uses full RGB ANSI terminal colors to simulate fire.
 - **Dynamic Physics**: The fire propagates from the bottom up, catching onto characters and turning them into ash (`*`, `.`, `,`) before completely erasing them.
-- **Secure-ish**: Deletes the file once the dramatic animation is over.
+- **Safety First**: Includes a confirmation prompt by default to prevent accidental incineration.
+- **Permanent**: Just as permanent as `rm` — no trash bin, no undo. (Note: this simply unlinks the file and does not securely shred the underlying disk blocks).
 
 ## Installation
 
@@ -25,9 +26,23 @@ sudo cp ignite /usr/local/bin/ignite
 
 ## Usage
 
+Simply run ignite followed by the text file you want to destroy:
+
 ```bash
-# Simply run ignite followed by the text file you want to destroy
 ./ignite secrets.txt
+```
+
+### Options
+
+```bash
+# Skip the confirmation prompt
+./ignite -y secrets.txt
+
+# Speed up the burning animation (e.g., 2x speed)
+./ignite --speed 2.0 secrets.txt
+
+# View all options
+./ignite --help
 ```
 
 Enjoy the fireworks! 🎆
