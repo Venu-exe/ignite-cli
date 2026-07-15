@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+import sys
+import os
+import time
+import random
+import shutil
+
+def clear_screen():
+    sys.stdout.write("\033[2J\033[H")
+    sys.stdout.flush()
+
+def move_cursor(y, x):
+    sys.stdout.write(f"\033[{y};{x}H")
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: ignite <filename>")
+        print("Example: ignite secrets.txt")
+        sys.exit(1)
+
+    filename = sys.argv[1]
+    
+    if not os.path.exists(filename):
+        print(f"File '{filename}' not found.")
+        sys.exit(1)
+        
+    if os.path.isdir(filename):
+        print(f"Cannot burn a directory (yet). Please provide a file.")
+        sys.exit(1)
+        
+    with open(filename, 'r') as f:
+        try:
+            lines = f.readlines()
+        except UnicodeDecodeError:
+            print("Can only burn text files!")
+            sys.exit(1)
+        
+    # Get terminal size
+    columns, rows = shutil.get_terminal_size()
+    
+    # We only show up to terminal rows - 2 to prevent scrolling issues
+    max_lines = min(len(lines), rows - 2)
+    display_lines = lines[:max_lines]
+    
+    if not display_lines:
+        print("File is empty.")
+        os.remove(filename)
+        print(f"🔥 {filename} deleted.")
+        sys.exit(0)
+    
+    # Clean newlines and tabs
+    display_lines = [line.replace('\n', '').replace('\t', '    ') for line in display_lines]
+    
+    # Pad to max length
+    max_len = max([len(line) for line in display_lines])
+    
+    grid = [list(line.ljust(max_len)) for line in display_lines]
+    
+    # State mapping to RGB colors (White -> Yellow -> Orange -> Red -> Ash -> Gone)
+    colors = [
+        (255, 255, 255), # 0: Normal White
+        (255, 255, 0),   # 1: Yellow (heating up)
+        (255, 140, 0),   # 2: Orange (on fire)
+        (220, 20, 20),   # 3: Red (burning)
+        (100, 100, 100), # 4: Ash (grey)
+        (0, 0, 0)        # 5: Gone
+    ]
+    
+    # 0 means not on fire, 5 means gone
+    state_grid = [[0 for _ in range(max_len)] for _ in range(len(grid))]
+    
+    clear_screen()
+    
+    # Initial render (skip empty spaces at the end for speed)
+    for y, row in enumerate(grid):
+        move_cursor(y + 1, 1)
+        sys.stdout.write("".join(row))
+    sys.stdout.flush()
+    time.sleep(1) # Dramatic pause
+    
+    active = True
+    iterations = 0
+    
+    # Hide cursor
+    sys.stdout.write("\033[?25l")
+    
+    try:
+        while active:
+            active = False
+            iterations += 1
+            
+            # Update state grid (Fire propagates bottom-up)
+            for y in range(len(grid) - 1, -1, -1):
+                for x in range(len(grid[y])):
+                    if state_grid[y][x] < 5:
+                        # Non-empty chars take longer to burn than spaces
+                        is_space = grid[y][x] == ' '
+                        
+                        # Calculate probability of catching/advancing fire
+                        prob = 0.02
+                        
+                        # If the row below is burning, high chance to catch fire
+                        if y < len(grid) - 1 and state_grid[y+1][x] >= 2:
+                            prob += 0.4
+                        
+                        # Once on fire, it continues to burn
+                        if state_grid[y][x] > 0:
+                            prob += 0.3
+                            
+                        # Ignite randomly from the bottom line
+                        if y == len(grid) - 1 and iterations > 5:
+                            prob += 0.1
+                            
+                        if random.random() < prob:
+                            active = True
+                            state_grid[y][x] += 1
+                            
+                            # Scramble characters as they burn
+                            st = state_grid[y][x]
+                            if not is_space:
+                                if st == 2:
+                                    grid[y][x] = random.choice(['#', '%', '&', '8'])
+                                elif st == 3:
+                                    grid[y][x] = random.choice(['*', '+', 'x'])
+                                elif st == 4:
+                                    grid[y][x] = random.choice(['.', ',', ':', ';', '~', '`'])
+                                elif st == 5:
+                                    grid[y][x] = ' '
+                                    
+            # Render frame
+            out = ""
+            for y in range(len(grid)):
+                out += f"\033[{y + 1};1H"
+                current_color = -1
+                
+                for x in range(len(grid[y])):
+                    st = state_grid[y][x]
+                    char = grid[y][x]
+                    
+                    if char != ' ':
+                        # Only inject ANSI codes if the color changed to save output buffer size
+                        if st != current_color:
+                            c = colors[st]
+                            out += f"\033[38;2;{c[0]};{c[1]};{c[2]}m"
+                            current_color = st
+                        out += char
+                    else:
+                        out += " "
+                        
+            sys.stdout.write(out)
+            sys.stdout.flush()
+            time.sleep(0.04)
+            
+    finally:
+        # Show cursor again
+        sys.stdout.write("\033[?25h\033[0m")
+        clear_screen()
+        move_cursor(1, 1)
+        
+    # Actually delete the file
+    os.remove(filename)
+    print(f"🔥 '{filename}' has been completely incinerated.")
+
+if __name__ == "__main__":
+    main()
