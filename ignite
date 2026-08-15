@@ -15,7 +15,7 @@ def move_cursor(y, x):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Ignite CLI 🔥 - A cinematic file deletion tool.",
+        description="Ignite CLI - A cinematic file deletion tool.",
         epilog="Watch your files burn to ashes before they are permanently deleted."
     )
     parser.add_argument("filename", help="The file to burn and delete")
@@ -34,7 +34,7 @@ def main():
         sys.exit(1)
         
     if not args.yes:
-        confirm = input(f"🔥 WARNING: This will permanently delete '{filename}'. Are you sure? [y/N]: ")
+        confirm = input(f" WARNING: This will permanently delete '{filename}'. Are you sure? [y/N]: ")
         if confirm.lower() not in ['y', 'yes']:
             print("Aborted.")
             sys.exit(0)
@@ -54,7 +54,7 @@ def main():
     if not display_lines:
         print("File is empty.")
         os.remove(filename)
-        print(f"🔥 {filename} deleted.")
+        print(f" {filename} deleted.")
         sys.exit(0)
     
     display_lines = [line.replace('\n', '').replace('\t', '    ') for line in display_lines]
@@ -137,7 +137,7 @@ def main():
         move_cursor(1, 1)
         
     os.remove(filename)
-    print(f"🔥 '{filename}' has been completely incinerated.")
+    print(f" '{filename}' has been completely incinerated.")
 
 if __name__ == "__main__":
     try:
