@@ -1,14 +1,22 @@
 # Ignite CLI 🔥
 
-A completely unique and cinematic command-line tool that visually **burns** your files into digital ashes before actually deleting them from your system.
+A cinematic command-line tool that **burns** your files into digital ashes before actually deleting them from your system.
 
-Have you ever typed `rm file.txt` and felt it was too boring? Now you can use `ignite file.txt` and watch your words turn yellow, orange, red, crumble into ash, and disappear into the void.
+Ever typed `rm file.txt` and felt it was too boring? Now `ignite file.txt` lets you watch your words catch fire — white-hot, then yellow, orange, red — crumble into ash while embers drift away on the wind, before vanishing into the void.
+
+![Ignite burning a file mid-animation](screenshot.png)
 
 ## Features
-- **Cinematic Deletion**: Uses full RGB ANSI terminal colors to simulate fire.
-- **Dynamic Physics**: The fire propagates from the bottom up, catching onto characters and turning them into ash (`*`, `.`, `,`) before completely erasing them.
-- **Safety First**: Includes a confirmation prompt by default to prevent accidental incineration.
-- **Permanent**: Just as permanent as `rm` — no trash bin, no undo. (Note: this simply unlinks the file and does not securely shred the underlying disk blocks).
+
+- **Cinematic Deletion** — full RGB truecolor flames that propagate from the bottom up, frame by frame.
+- **Living fire** — every character flickers through six stages: ignition → flame → blaze → ember → ash → void.
+- **Drifting embers** — sparks lift off the fire and float upward, leaning with the `--wind`.
+- **Multiple files** — burn a whole list in one ceremony.
+- **Script-friendly** — when output isn't a terminal, the animation is skipped and files are deleted directly.
+- **Safety first** — a confirmation prompt by default, and directories are refused.
+- **Permanent** — just as permanent as `rm`: no trash bin, no undo. (This simply unlinks the file; it does not securely shred the underlying disk blocks.)
+
+> Best experienced in a terminal with truecolor support (most modern terminals qualify). Requires Python 3.7+, no third-party dependencies.
 
 ## Installation
 
@@ -26,7 +34,7 @@ sudo cp ignite /usr/local/bin/ignite
 
 ## Usage
 
-Simply run ignite followed by the text file you want to destroy:
+Simply run ignite followed by the file you want to destroy:
 
 ```bash
 ./ignite secrets.txt
@@ -38,8 +46,15 @@ Simply run ignite followed by the text file you want to destroy:
 # Skip the confirmation prompt
 ./ignite -y secrets.txt
 
-# Speed up the burning animation (e.g., 2x speed)
+# Burn several files at once
+./ignite -y report.txt notes.txt draft.md
+
+# Speed up the fire (2x)
 ./ignite --speed 2.0 secrets.txt
+
+# Lean the flames with the wind
+./ignite --wind 0.8 secrets.txt
+./ignite --wind -0.5 secrets.txt
 
 # View all options
 ./ignite --help
